@@ -25,7 +25,6 @@ class VeiculoController {
     try {
       const id_veiculo = parseInt(req.params.id, 10);
 
-      // Validação de Fronteira 1: Se não for um número válido ou for menor ou igual a zero = 400 Bad Request
       if (isNaN(id_veiculo) || id_veiculo <= 0) {
         return res.status(400).json(
           VeiculoView.erro(400, 'O identificador id_veiculo informado é inválido. Informe um número inteiro positivo.')
@@ -34,7 +33,6 @@ class VeiculoController {
 
       const veiculo = await VeiculoModel.buscarPorId(id_veiculo);
 
-      // Validação de Fronteira 2: Se o banco não retornar nenhum veículo = 404 Not Found
       if (!veiculo) {
         return res.status(404).json(
           VeiculoView.erro(404, `Nenhum veículo encontrado com o id_veiculo ${id_veiculo}.`)
