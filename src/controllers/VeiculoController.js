@@ -118,7 +118,6 @@ class VeiculoController {
 
       const { cd_placa, nm_modelo, ds_categoria, vl_diaria_frete, qt_quilometragem } = req.body;
 
-      // Validação de Fronteira (PUT exige todos os campos do documento completo)
       const faltantes = [];
       if (!cd_placa || String(cd_placa).trim() === '') faltantes.push('cd_placa');
       if (!nm_modelo || String(nm_modelo).trim() === '') faltantes.push('nm_modelo');
@@ -139,7 +138,6 @@ class VeiculoController {
         );
       }
 
-      // Sanitização de tipo e validação numérica
       const diaria = Number(vl_diaria_frete);
       const quilometragem = Number(qt_quilometragem);
 
