@@ -187,6 +187,45 @@ class VeiculoController {
       );
     }
   }
+  static async atualizarKm(req, res) {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const { qt_quilometragem } = req.body;
+
+    if (
+      qt_quilometragem === undefined ||
+      qt_quilometragem === null ||
+      qt_quilometragem === '' ||  
+      typeof qt_quilometragem === 'boolean' ||
+      isNaN(Number(qt_quilometragem)) ||
+      Number(qt_quilometragem) === Infinity ||
+      Number(qt_quilometragem) < 0
+    ) {
+      return res.status(422).json(
+        VeiculoView.formatarErro('Valor de quilometragem inválido para atualização.')
+      );
+    }
+
+    const resultado = await VeiculoModel.atualizarQuilometragem(id, Number(qt_quilometragem));
+
+    if (!resultado || resultado.affectedRows === 0) {
+      return res.status(404).json(
+        VeiculoView.formatarErro('Veículo não encontrado.')
+      );
+    }
+
+    const veiculoAtualizado = await VeiculoModel.buscarPorId(id);
+
+    return res.status(200).json(
+      VeiculoView.formatarSucesso('Quilometragem atualizada com sucesso.', veiculoAtualizado)
+    );
+  } catch (error) {
+    console.error('Erro ao atualizar quilometragem:', error);
+    return res.status(500).json(
+      VeiculoView.formatarErro('Erro interno do servidor ao atualizar a quilometragem.')
+    );
+  }
+ }
 }
 
 module.exports = VeiculoController;
