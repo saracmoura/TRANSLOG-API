@@ -106,126 +106,35 @@ class VeiculoController {
     }
   }
 
-  static async substituir(req, res) {
+  static async deletarPorId(req, res) {
     try {
-      const id_veiculo = parseInt(req.params.id, 10);
+      const id = parseInt(req.params.id, 10);
+      
+      if (isNaN(id) || id <= 0) {
 
-      if (isNaN(id_veiculo) || id_veiculo <= 0) {
-        return res.status(400).json(
-          VeiculoView.erro(400, 'O identificador id_veiculo informado é inválido. Informe um número inteiro positivo.')
-        );
+        return res.status(400).json({
+          erro: 'ID inválido. Informe um número inteiro positivo.'
+        });
       }
 
-      const { cd_placa, nm_modelo, ds_categoria, vl_diaria_frete, qt_quilometragem } = req.body;
+      const linhasAfetadas = await VeiculoModel.deletarPorId(id);
 
-      const faltantes = [];
-      if (!cd_placa || String(cd_placa).trim() === '') faltantes.push('cd_placa');
-      if (!nm_modelo || String(nm_modelo).trim() === '') faltantes.push('nm_modelo');
-      if (!ds_categoria || String(ds_categoria).trim() === '') faltantes.push('ds_categoria');
-      if (vl_diaria_frete === undefined || vl_diaria_frete === null || String(vl_diaria_frete).trim() === '') {
-        faltantes.push('vl_diaria_frete');
-      }
-      if (qt_quilometragem === undefined || qt_quilometragem === null || String(qt_quilometragem).trim() === '') {
-        faltantes.push('qt_quilometragem');
+      if (linhasAfetadas === 0) {
+
+       return res.status(404).json({
+          erro: 'Veículo não encontrado.'
+       });
       }
 
-      if (faltantes.length > 0) {
-        return res.status(400).json(
-          VeiculoView.erro(
-            400,
-            `O método PUT exige o documento completo. Campos obrigatórios ausentes: ${faltantes.join(', ')}.`
-          )
-        );
-      }
-
-      const diaria = Number(vl_diaria_frete);
-      const quilometragem = Number(qt_quilometragem);
-
-      if (!Number.isFinite(diaria) || diaria < 0) {
-        return res.status(422).json(
-          VeiculoView.erro(422, 'vl_diaria_frete deve ser um número válido e não pode ser negativo.')
-        );
-      }
-
-      if (!Number.isFinite(quilometragem) || quilometragem < 0) {
-        return res.status(422).json(
-          VeiculoView.erro(422, 'qt_quilometragem deve ser um número válido e não pode ser negativo.')
-        );
-      }
-
-      const veiculoAtualizadoDados = {
-        cd_placa: String(cd_placa).trim().toUpperCase(),
-        nm_modelo: String(nm_modelo).trim(),
-        ds_categoria: String(ds_categoria).trim(),
-        vl_diaria_frete: diaria,
-        qt_quilometragem: quilometragem
-      };
-
-      const resultado = await VeiculoModel.substituirCompleto(id_veiculo, veiculoAtualizadoDados);
-
-      if (!resultado || resultado.affectedRows === 0) {
-        return res.status(404).json(
-          VeiculoView.erro(404, `Nenhum veículo encontrado com o id_veiculo ${id_veiculo} para substituição.`)
-        );
-      }
-
-      const veiculoAtualizado = await VeiculoModel.buscarPorId(id_veiculo);
-
-      return res.status(200).json(
-        VeiculoView.sucesso(`Veículo ID ${id_veiculo} substituído com sucesso.`, veiculoAtualizado, 200)
-      );
+      return res.status(204).end();
     } catch (erro) {
-      if (erro.code === 'ER_DUP_ENTRY' || erro.errno === 1062) {
-        return res.status(409).json(
-          VeiculoView.erro(409, 'A placa informada (cd_placa) já pertence a outro veículo no sistema. Conflito de dados.')
-        );
-      }
+      console.error('Erro ao deletar veículo:', erro);
 
-      console.error('Erro ao substituir veículo:', erro);
-      return res.status(500).json(
-        VeiculoView.erro(500, 'Erro interno do servidor ao substituir o veículo.')
-      );
+      return res.status(500).json({
+        erro: 'Erro interno do servidor.'
+      });
     }
   }
-  static async atualizarKm(req, res) {
-  try {
-    const id = parseInt(req.params.id, 10);
-    const { qt_quilometragem } = req.body;
-
-    if (
-      qt_quilometragem === undefined ||
-      qt_quilometragem === null ||
-      qt_quilometragem === '' ||  
-      typeof qt_quilometragem === 'boolean' ||
-      isNaN(Number(qt_quilometragem)) ||
-      Number(qt_quilometragem) === Infinity ||
-      Number(qt_quilometragem) < 0
-    ) {
-      return res.status(422).json(
-        VeiculoView.formatarErro('Valor de quilometragem inválido para atualização.')
-      );
-    }
-
-    const resultado = await VeiculoModel.atualizarQuilometragem(id, Number(qt_quilometragem));
-
-    if (!resultado || resultado.affectedRows === 0) {
-      return res.status(404).json(
-        VeiculoView.formatarErro('Veículo não encontrado.')
-      );
-    }
-
-    const veiculoAtualizado = await VeiculoModel.buscarPorId(id);
-
-    return res.status(200).json(
-      VeiculoView.formatarSucesso('Quilometragem atualizada com sucesso.', veiculoAtualizado)
-    );
-  } catch (error) {
-    console.error('Erro ao atualizar quilometragem:', error);
-    return res.status(500).json(
-      VeiculoView.formatarErro('Erro interno do servidor ao atualizar a quilometragem.')
-    );
-  }
- }
 }
 
 module.exports = VeiculoController;
