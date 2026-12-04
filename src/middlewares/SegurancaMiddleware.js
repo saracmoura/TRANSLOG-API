@@ -31,7 +31,8 @@ function exigirJson(req, res, next) {
                 mensagem: 'Para requisições POST, o cabeçalho Content-Type deve ser application/json.'
             });
         }
-    }
     next();
+    }
+
 
 module.exports = { validarHeadersJson, verificarToken, exigirJson };

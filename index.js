@@ -1,14 +1,15 @@
 require('dotenv').config();
 
 const express = require('express');
+const { validarHeadersJson } = require('./src/middlewares/SegurancaMiddleware');
+const app = express();
 const path = require('path');
 app.use(express.json());
 app.use(validarHeadersJson);
-const { validarHeadersJson } = require('./src/middlewares/SegurancaMiddleware');
+
 const router = require('./src/routes/VeiculoRoutes');
 const VeiculoView = require('./src/views/VeiculoView');
 
-const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.static(path.join(__dirname, 'public')));
