@@ -2,8 +2,10 @@ require('dotenv').config();
 
 const express = require('express');
 const path = require('path');
+app.use(express.json());
+app.use(validarHeadersJson);
 const { validarHeadersJson } = require('./src/middlewares/SegurancaMiddleware');
-const router = require('./src/routes/ProdutoRoutes');
+const router = require('./src/routes/VeiculoRoutes');
 const VeiculoView = require('./src/views/VeiculoView');
 
 const app = express();
