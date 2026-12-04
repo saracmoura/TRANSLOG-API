@@ -107,5 +107,35 @@ class VeiculoController {
       );
     }
   }
+
+  static async deletarPorId(req, res) {
+    try {
+      const id = parseInt(req.params.id, 10);
+      
+      if (isNaN(id) || id <= 0) {
+
+        return res.status(400).json({
+          erro: 'ID inválido. Informe um número inteiro positivo.'
+        });
+      }
+
+      const linhasAfetadas = await VeiculoModel.deletarPorId(id);
+
+      if (linhasAfetadas === 0) {
+
+       return res.status(404).json({
+          erro: 'Veículo não encontrado.'
+       });
+      }
+
+      return res.status(204).end();
+    } catch (erro) {
+      console.error('Erro ao deletar veículo:', erro);
+
+      return res.status(500).json({
+        erro: 'Erro interno do servidor.'
+      });
+    }
+  }
 }
 module.exports = VeiculoController;
