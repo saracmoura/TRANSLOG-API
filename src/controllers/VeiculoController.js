@@ -1,5 +1,5 @@
-const VeiculoModel = require('../models/VeiculoModel');
-const VeiculoView = require('../views/VeiculoView');
+const VeiculoModel = require('../models/veiculoModel');
+const VeiculoView = require('../views/veiculoView');
 
 
 class VeiculoController {
