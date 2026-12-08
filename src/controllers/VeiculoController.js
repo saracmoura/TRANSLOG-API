@@ -104,7 +104,11 @@ class VeiculoController {
 
 
       return res.status(201).json(
-        VeiculoView.sucesso('Veículo cadastrado com sucesso.', { id_veiculo: resultado.insertId, ...veiculo }, 201)
+        VeiculoView.sucesso(
+    'Veículo cadastrado com sucesso.',
+    resultado,
+    201
+)
       );
     } catch (erro) {
       if (erro.code === 'ER_DUP_ENTRY' || erro.errno === 1062) {
@@ -186,9 +190,9 @@ class VeiculoController {
       };
 
 
-      const resultado = await VeiculoModel.substituirCompleto(id_veiculo, veiculoAtualizadoDados);
+      const resultado = await VeiculoModel.atualizar(id_veiculo, veiculoAtualizadoDados);
 
-
+      
       if (!resultado || resultado.affectedRows === 0) {
         return res.status(404).json(
           VeiculoView.erro(404, `Nenhum veículo encontrado com o id_veiculo ${id_veiculo} para substituição.`)
@@ -217,78 +221,97 @@ class VeiculoController {
     }
   }
   static async atualizarKm(req, res) {
-  try {
-    const id = parseInt(req.params.id, 10);
-    const { qt_quilometragem } = req.body;
-
-
-    if (
-      qt_quilometragem === undefined ||
-      qt_quilometragem === null ||
-      qt_quilometragem === '' ||  
-      typeof qt_quilometragem === 'boolean' ||
-      isNaN(Number(qt_quilometragem)) ||
-      Number(qt_quilometragem) === Infinity ||
-      Number(qt_quilometragem) < 0
-    ) {
-      return res.status(422).json(
-        VeiculoView.formatarErro('Valor de quilometragem inválido para atualização.')
-      );
-    }
-
-
-    const resultado = await VeiculoModel.atualizarQuilometragem(id, Number(qt_quilometragem));
-
-
-    if (!resultado || resultado.affectedRows === 0) {
-      return res.status(404).json(
-        VeiculoView.formatarErro('Veículo não encontrado.')
-      );
-    }
-
-
-    const veiculoAtualizado = await VeiculoModel.buscarPorId(id);
-
-
-    return res.status(200).json(
-      VeiculoView.formatarSucesso('Quilometragem atualizada com sucesso.', veiculoAtualizado)
-    );
-  } catch (error) {
-    console.error('Erro ao atualizar quilometragem:', error);
-    return res.status(500).json(
-      VeiculoView.formatarErro('Erro interno do servidor ao atualizar a quilometragem.')
-    );
-  }
- }
-  static async deletarPorId(req, res) {
     try {
-      const id = parseInt(req.params.id, 10);
-      
-      if (isNaN(id) || id <= 0) {
+        const id = parseInt(req.params.id, 10);
+        const { qt_quilometragem } = req.body;
 
-        return res.status(400).json({
-          erro: 'ID inválido. Informe um número inteiro positivo.'
-        });
-      }
+        if (
+            isNaN(id) || id <= 0 ||
+            qt_quilometragem === undefined ||
+            qt_quilometragem === null ||
+            qt_quilometragem === '' ||
+            typeof qt_quilometragem === 'boolean' ||
+            isNaN(Number(qt_quilometragem)) ||
+            !Number.isFinite(Number(qt_quilometragem)) ||
+            Number(qt_quilometragem) < 0
+        ) {
+            return res.status(422).json(
+                VeiculoView.erro('Valor de quilometragem inválido.', null, 422)
+            );
+        }
 
-      const linhasAfetadas = await VeiculoModel.deletarPorId(id);
+        const resultado = await VeiculoModel.atualizarQuilometragem(
+            id,
+            Number(qt_quilometragem)
+        );
 
-      if (linhasAfetadas === 0) {
+        if (!resultado) {
+            return res.status(404).json(
+                VeiculoView.erro('Veículo não encontrado.', null, 404)
+            );
+        }
 
-       return res.status(404).json({
-          erro: 'Veículo não encontrado.'
-       });
-      }
+        const veiculoAtualizado = await VeiculoModel.buscarPorId(id);
 
-      return res.status(204).end();
-    } catch (erro) {
-      console.error('Erro ao deletar veículo:', erro);
+        return res.status(200).json(
+            VeiculoView.sucesso(
+                'Quilometragem atualizada com sucesso.',
+                veiculoAtualizado
+            )
+        );
 
-      return res.status(500).json({
-        erro: 'Erro interno do servidor.'
-      });
+    } catch (error) {
+        console.error('Erro ao atualizar quilometragem:', error);
+
+        return res.status(500).json(
+            VeiculoView.erro(
+                'Erro interno do servidor ao atualizar a quilometragem.',
+                null,
+                500
+            )
+        );
     }
-  }
+}
+static async deletarPorId(req, res) {
+    try {
+        const id = parseInt(req.params.id, 10);
+
+        if (isNaN(id) || id <= 0) {
+            return res.status(400).json(
+                VeiculoView.erro(
+                    'ID inválido. Informe um número inteiro positivo.',
+                    null,
+                    400
+                )
+            );
+        }
+
+        const deletado = await VeiculoModel.deletar(id);
+
+        if (!deletado) {
+            return res.status(404).json(
+                VeiculoView.erro(
+                    'Veículo não encontrado.',
+                    null,
+                    404
+                )
+            );
+        }
+
+        return res.status(204).end();
+
+    } catch (erro) {
+        console.error('Erro ao deletar veículo:', erro);
+
+        return res.status(500).json(
+            VeiculoView.erro(
+                'Erro interno do servidor.',
+                null,
+                500
+            )
+        );
+    }
+}
 }
 
 module.exports = VeiculoController;
